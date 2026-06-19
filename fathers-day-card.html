@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>父亲节快乐</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-top:#1f1830;
+    --night-mid:#2c2138;
+    --night-low:#5b3a3f;
+    --glow:#e8a94b;
+    --paper:#f4ead4;
+    --paper-dim:#e7d6b6;
+    --card:#faf3e4;
+    --ink:#5b4a3f;
+    --ink-soft:#8a7460;
+    --brown:#6e3b2a;
+    --copper:#c8632f;
+    --eyebrow:#b08a5a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Noto Sans SC",system-ui,sans-serif;
+    background:
+      radial-gradient(120% 90% at 50% 62%, rgba(232,169,75,.30), rgba(232,169,75,0) 55%),
+      linear-gradient(180deg, var(--night-top) 0%, var(--night-mid) 42%, var(--night-low) 100%);
+    color:#fff;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+    padding:24px;
+  }
+
+  /* drifting light motes */
+  .motes{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .mote{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;
+    background:rgba(244,234,212,.7);box-shadow:0 0 8px 2px rgba(232,169,75,.5);
+    animation:rise linear infinite;opacity:0}
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0);opacity:0}
+    12%{opacity:.9}
+    100%{transform:translateY(-105vh) translateX(var(--drift));opacity:0}
+  }
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;perspective:1400px;width:min(420px,86vw)}
+  .envelope{
+    position:relative;width:100%;aspect-ratio:1.5/1;
+    transform-style:preserve-3d;
+    filter:drop-shadow(0 30px 50px rgba(0,0,0,.45));
+  }
+
+  /* the letter that rises out */
+  .letter{
+    position:absolute;left:6%;top:7%;width:88%;
+    background:var(--card);
+    border-radius:8px;
+    padding:30px 26px 26px;
+    text-align:center;
+    box-shadow:0 14px 30px rgba(40,20,10,.28), inset 0 0 0 1px rgba(200,99,47,.18);
+    z-index:2;
+    transform:translateY(18%) scale(.98);
+    opacity:0;
+    transition:transform 1.15s cubic-bezier(.16,1,.3,1), opacity .6s ease .15s;
+    background-image:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 30%);
+  }
+  .letter::after{content:"";position:absolute;inset:7px;border:1px solid rgba(176,138,90,.35);border-radius:5px;pointer-events:none}
+  .opened .letter{transform:translateY(-58%) scale(1);opacity:1;z-index:6}
+
+  .eyebrow{font-family:"Cormorant Garamond",serif;font-style:italic;
+    letter-spacing:.28em;text-transform:uppercase;font-size:13px;color:var(--eyebrow);margin-bottom:6px}
+  .headline{font-family:"Noto Serif SC",serif;font-weight:700;color:var(--brown);
+    font-size:clamp(24px,6.4vw,30px);line-height:1.3;margin-bottom:16px}
+  .headline em{font-style:normal;color:var(--copper)}
+  .rule{width:42px;height:2px;background:var(--copper);opacity:.55;margin:0 auto 16px;border-radius:2px}
+  .msg{color:var(--ink);font-weight:300;font-size:clamp(14px,3.7vw,15.5px);line-height:2.05}
+  .msg p{opacity:0;transform:translateY(8px);transition:opacity .7s ease, transform .7s ease}
+  .opened .msg p{opacity:1;transform:none}
+  .opened .msg p:nth-child(1){transition-delay:.7s}
+  .opened .msg p:nth-child(2){transition-delay:.95s}
+  .opened .msg p:nth-child(3){transition-delay:1.2s}
+  .sign{margin-top:18px;font-family:"Noto Serif SC",serif;color:var(--ink-soft);
+    font-size:14px;opacity:0;transition:opacity .8s ease 1.5s}
+  .opened .sign{opacity:1}
+
+  /* envelope back */
+  .back{position:absolute;inset:0;background:linear-gradient(160deg,var(--paper-dim),#dcc69e);
+    border-radius:10px;z-index:1}
+
+  /* envelope front pocket (V opening) */
+  .front{position:absolute;inset:0;z-index:4;border-radius:10px;
+    background:linear-gradient(165deg,var(--paper),var(--paper-dim));
+    clip-path:polygon(0 38%, 50% 76%, 100% 38%, 100% 100%, 0 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  .front::before{content:"";position:absolute;left:0;right:0;top:38%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(110,59,42,.25),transparent)}
+
+  /* top flap */
+  .flap{position:absolute;left:0;top:0;width:100%;height:64%;z-index:5;
+    transform-origin:50% 0;transform:rotateX(0deg);
+    transition:transform 1s cubic-bezier(.6,.04,.3,1), z-index 0s linear .5s;
+    background:linear-gradient(160deg,#f0e1c2,var(--paper-dim));
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    backface-visibility:hidden}
+  .opened .flap{transform:rotateX(178deg);z-index:0}
+
+  /* wax seal */
+  .seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+    width:62px;height:62px;border-radius:50%;z-index:7;
+    background:radial-gradient(circle at 38% 32%,#e2814a,#c8632f 45%,#9a3f1e);
+    box-shadow:0 4px 10px rgba(80,30,10,.5), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -3px 6px rgba(90,30,10,.5);
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .4s ease, transform .5s ease}
+  .seal span{font-family:"Noto Serif SC",serif;font-weight:700;font-size:30px;color:#fbe6d2;
+    text-shadow:0 1px 1px rgba(90,30,10,.6)}
+  .opened .seal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+
+  /* prompt + hint under the envelope */
+  .prompt{margin-top:30px;text-align:center;transition:opacity .5s ease}
+  .opened .prompt{opacity:0;pointer-events:none;height:0;margin:0;overflow:hidden}
+  .open-btn{
+    appearance:none;border:0;cursor:pointer;background:transparent;color:#f6e9cf;
+    font-family:"Noto Serif SC",serif;font-size:17px;letter-spacing:.18em;
+    padding:10px 6px;position:relative}
+  .open-btn::after{content:"";position:absolute;left:50%;bottom:2px;width:0;height:1px;
+    background:var(--glow);transform:translateX(-50%);transition:width .4s ease}
+  .open-btn:hover::after,.open-btn:focus-visible::after{width:70%}
+  .open-btn .dot{display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:var(--glow);box-shadow:0 0 12px 3px rgba(232,169,75,.7);
+    margin-right:10px;vertical-align:middle;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+  .open-btn:focus-visible{outline:2px solid var(--glow);outline-offset:6px;border-radius:6px}
+
+  /* floating notes layer */
+  .notes{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+  .note{position:absolute;color:var(--glow);font-size:22px;opacity:0;
+    text-shadow:0 0 14px rgba(232,169,75,.6);animation:noteUp 4.5s ease-out forwards}
+  @keyframes noteUp{
+    0%{opacity:0;transform:translateY(0) rotate(0)}
+    15%{opacity:.95}
+    100%{opacity:0;transform:translateY(-220px) translateX(var(--nx,20px)) rotate(var(--nr,25deg))}
+  }
+
+  /* top-right controls */
+  .controls{position:fixed;top:18px;right:18px;z-index:10;display:flex;gap:10px}
+  .ctrl{appearance:none;border:1px solid rgba(244,234,212,.3);background:rgba(31,24,48,.4);
+    color:#f4ead4;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:16px;
+    display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);
+    transition:background .2s ease,transform .2s ease}
+  .ctrl:hover{background:rgba(200,99,47,.35);transform:translateY(-1px)}
+  .ctrl:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+  .opened ~ .controls .ctrl{display:flex}
+
+  .credit{position:fixed;bottom:14px;left:0;right:0;text-align:center;
+    font-family:"Cormorant Garamond",serif;font-style:italic;letter-spacing:.18em;
+    font-size:12px;color:rgba(244,234,212,.4)}
+
+  /* ---------- 手机端适配 ---------- */
+  @media (max-width:600px){
+    body{padding:16px}
+    .stage{width:92vw}
+    .letter{padding:26px 20px 22px;left:6%;top:6%;width:88%}
+    .eyebrow{font-size:12px;letter-spacing:.24em}
+    .headline{font-size:clamp(26px,7.6vw,32px);margin-bottom:14px}
+    .rule{margin-bottom:14px}
+    .msg{font-size:clamp(15.5px,4.6vw,18px);line-height:1.95}
+    .sign{font-size:15.5px;margin-top:16px}
+    /* 升起距离收短，避免在矮屏手机上被切掉顶部 */
+    .opened .letter{transform:translateY(-44%) scale(1)}
+    .prompt{margin-top:24px}
+    .open-btn{font-size:18px;letter-spacing:.2em;padding:14px 12px}
+    .seal{width:56px;height:56px}
+    .seal span{font-size:27px}
+    /* 控件挪到底部居中，拇指好点、也不挡升起的贺卡 */
+    .controls{top:auto;bottom:28px;right:auto;left:50%;transform:translateX(-50%);gap:18px}
+    .ctrl{width:50px;height:50px;font-size:19px}
+    .credit{bottom:7px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;transition-duration:.2s!important}
+    .mote,.note{display:none}
+  }
+</style>
+</head>
+<body>
+  <div class="motes" id="motes" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+    <div class="envelope" id="envelope">
+      <div class="back"></div>
+
+      <!-- ★ 想改贺卡内容，改这里就行 ★ -->
+      <article class="letter" aria-live="polite">
+        <p class="eyebrow">Father&rsquo;s Day · 2026</p>
+        <h1 class="headline">老汉，<em>父亲节快乐</em></h1>
+        <div class="rule"></div>
+        <div class="msg">
+          <p>你总把「我没事」挂在嘴边，<br>把最沉的担子，悄悄扛在自己肩上。</p>
+          <p>谢谢你做我永远的靠山，<br>也请你，开始偷偷对自己好一点。</p>
+          <p>我爱你。</p>
+        </div>
+        <p class="sign">—— 你的孩子&ensp;夏仁缘</p>
+      </article>
+      <!-- ★ 可改内容到此结束 ★ -->
+
+      <div class="front"></div>
+      <div class="flap"></div>
+      <div class="seal"><span>父</span></div>
+    </div>
+
+    <div class="prompt">
+      <button class="open-btn" id="openBtn"><span class="dot"></span>轻触开启</button>
+    </div>
+  </main>
+
+  <div class="controls">
+    <button class="ctrl" id="muteBtn" title="静音 / 取消静音" aria-label="静音切换">♪</button>
+    <button class="ctrl" id="replayBtn" title="重新播放" aria-label="重新播放">↻</button>
+  </div>
+
+  <div class="notes" id="notes" aria-hidden="true"></div>
+  <p class="credit">made with love</p>
+
+<script>
+/* ============ 背景光点 ============ */
+(function(){
+  const layer=document.getElementById('motes');
+  for(let i=0;i<26;i++){
+    const m=document.createElement('div');m.className='mote';
+    m.style.left=Math.random()*100+'%';
+    const dur=8+Math.random()*10;
+    m.style.animationDuration=dur+'s';
+    m.style.animationDelay=(-Math.random()*dur)+'s';
+    m.style.setProperty('--drift',(Math.random()*80-40)+'px');
+    m.style.opacity=String(.3+Math.random()*.5);
+    layer.appendChild(m);
+  }
+})();
+
+/* ============ 八音盒音频引擎（全部用代码现场合成，无任何现成歌曲） ============ */
+let ctx, master, wet, dry, isMuted=false, started=false, loopId=null, noteSpawn=null;
+
+const FREQ={C3:130.81,D3:146.83,F3:174.61,G3:196.00,A2:110.00,
+  G4:392.00,A4:440.00,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,B5:987.77,C6:1046.50};
+
+/* 原创旋律：[拍, 音名]。3/4 华尔兹感，C 大调，温柔上行 */
+const BEAT=0.46;
+const LEAD=[
+  [0,'G4'],[1,'C5'],[2,'E5'],[3,'G5'],[4,'E5'],[5,'C5'],[6,'D5'],
+  [8,'A4'],[9,'C5'],[10,'F5'],[11,'A5'],[12,'F5'],[13,'C5'],[14,'E5'],
+  [16,'G4'],[17,'D5'],[18,'G5'],[19,'B5'],[20,'A5'],[21,'F5'],[22,'D5'],
+  [24,'C5'],[25,'E5'],[26,'G5'],[27,'C6'],[28,'G5'],[29,'E5'],[30,'C5']
+];
+const BASS=[[0,'C3'],[4,'A2'],[8,'F3'],[12,'F3'],[16,'G3'],[20,'D3'],[24,'C3'],[28,'G3']];
+const PHRASE_BEATS=34; // 末尾留两拍呼吸
+
+function makeImpulse(seconds,decay){
+  const rate=ctx.sampleRate, len=rate*seconds, buf=ctx.createBuffer(2,len,rate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);
+    for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}}
+  return buf;
+}
+
+function initAudio(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain(); master.gain.value=0;
+  const conv=ctx.createConvolver(); conv.buffer=makeImpulse(2.8,2.2);
+  wet=ctx.createGain(); wet.gain.value=0.34;
+  dry=ctx.createGain(); dry.gain.value=0.9;
+  master.connect(dry).connect(ctx.destination);
+  master.connect(conv); conv.connect(wet).connect(ctx.destination);
+  master.gain.linearRampToValueAtTime(isMuted?0:0.85, ctx.currentTime+1.4);
+}
+
+/* 八音盒音色：正弦基音 + 两个泛音，快起音 + 长衰减 */
+function pluck(freq,t,vel){
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vel,t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+  g.connect(master);
+  [[1,1],[2,0.28],[3,0.12]].forEach(([mult,amp],i)=>{
+    const o=ctx.createOscillator();
+    o.type=i===0?'sine':'sine';
+    o.frequency.value=freq*mult;
+    const og=ctx.createGain(); og.gain.value=amp;
+    o.connect(og).connect(g); o.start(t); o.stop(t+1.7);
+  });
+}
+function bass(freq,t){
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(0.10,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+2.4);
+  g.connect(master);
+  const o=ctx.createOscillator();o.type='sine';o.frequency.value=freq;
+  o.connect(g);o.start(t);o.stop(t+2.5);
+}
+
+function schedulePhrase(start){
+  LEAD.forEach(([b,n])=>pluck(FREQ[n], start+b*BEAT, 0.18));
+  BASS.forEach(([b,n])=>bass(FREQ[n], start+b*BEAT));
+}
+function startMusic(){
+  if(started) return; started=true;
+  initAudio();
+  let next=ctx.currentTime+0.25;
+  const phraseLen=PHRASE_BEATS*BEAT;
+  const tick=()=>{
+    if(ctx.currentTime > next-0.6){ schedulePhrase(next); next+=phraseLen; }
+    loopId=setTimeout(tick,200);
+  };
+  schedulePhrase(next); next+=phraseLen; tick();
+  spawnNotes();
+}
+
+/* ============ 飘浮音符 ============ */
+const NOTE_CHARS=['♪','♫','♩','♬'];
+function spawnNotes(){
+  const layer=document.getElementById('notes');
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce) return;
+  noteSpawn=setInterval(()=>{
+    if(isMuted) return;
+    const n=document.createElement('div');n.className='note';
+    n.textContent=NOTE_CHARS[Math.floor(Math.random()*NOTE_CHARS.length)];
+    n.style.left=(38+Math.random()*24)+'%';
+    n.style.bottom='42%';
+    n.style.fontSize=(16+Math.random()*14)+'px';
+    n.style.setProperty('--nx',(Math.random()*120-60)+'px');
+    n.style.setProperty('--nr',(Math.random()*60-30)+'deg');
+    layer.appendChild(n);
+    setTimeout(()=>n.remove(),4600);
+  },650);
+}
+
+/* ============ 开启 / 控制 ============ */
+const stage=document.getElementById('stage');
+const env=document.getElementById('envelope');
+function chime(){ // 开启瞬间的一声叮咚
+  if(!ctx) return;
+  pluck(FREQ.C6,ctx.currentTime,0.2);
+  pluck(FREQ.E5,ctx.currentTime+0.12,0.16);
+}
+function open(){
+  if(stage.classList.contains('opened')) return;
+  startMusic();
+  setTimeout(chime,120);
+  stage.classList.add('opened');
+}
+document.getElementById('openBtn').addEventListener('click',open);
+
+document.getElementById('muteBtn').addEventListener('click',(e)=>{
+  if(!ctx) return;
+  isMuted=!isMuted;
+  master.gain.linearRampToValueAtTime(isMuted?0:0.85, ctx.currentTime+0.25);
+  e.currentTarget.textContent=isMuted?'♪̸':'♪';
+  e.currentTarget.style.opacity=isMuted?'.55':'1';
+});
+document.getElementById('replayBtn').addEventListener('click',()=>{
+  // 重新演一遍开启动画
+  stage.classList.remove('opened');
+  void env.offsetWidth; // 强制重排
+  setTimeout(()=>{ stage.classList.add('opened'); setTimeout(chime,120); },80);
+});
+</script>
+</body>
+</html>
